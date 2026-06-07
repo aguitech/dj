@@ -544,6 +544,9 @@ button { font-family: inherit; cursor: pointer; }
   padding: 20px;
   backdrop-filter: blur(8px);
 }
+/* FIX: el atributo [hidden] es sobrescrito por .modal { display: flex }.
+   Usamos !important para que hidden SI o SI oculte el modal. */
+.modal[hidden] { display: none !important; }
 .modal__content {
   background: var(--bg-1);
   border: 1px solid var(--line-2);

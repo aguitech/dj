@@ -627,6 +627,7 @@ document.querySelectorAll('.deck__loadbtn').forEach(btn => {
       $(`file${deck}`).click();
     } else {
       $('ytModal').hidden = false;
+      $('ytModal').style.display = 'flex';
       $('ytUrl').dataset.target = deck;
       $('ytUrl').focus();
     }
@@ -660,26 +661,35 @@ document.querySelectorAll('.deck__loadbtn').forEach(btn => {
 });
 
 // Helper para cerrar modales: ESC + click en overlay + botón X
+// FIX: el atributo [hidden] es sobrescrito por .modal { display: flex }.
+// Usamos style.display = 'none' inline (mayor prioridad que CSS class).
 function setupModal(modalId, closeBtnId) {
   const modal = $(modalId);
   const closeBtn = $(closeBtnId);
   if (!modal) return;
-  const close = () => { modal.hidden = true; };
+  const close = () => {
+    modal.hidden = true;
+    modal.style.display = 'none';
+  };
+  const open = () => {
+    modal.hidden = false;
+    modal.style.display = 'flex';
+  };
   if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
   // Click en el overlay (fuera del .modal__content) cierra
   modal.addEventListener('click', (e) => {
     if (e.target === modal) close();
   });
-  return close;
+  return { close, open, modal };
 }
-const closeHelp = setupModal('helpModal', 'helpClose');
-const closeYt = setupModal('ytModal', 'ytClose');
-$('btnHelp').addEventListener('click', () => { $('helpModal').hidden = false; });
+const helpModalCtrl = setupModal('helpModal', 'helpClose');
+const ytModalCtrl = setupModal('ytModal', 'ytClose');
+$('btnHelp').addEventListener('click', () => { helpModalCtrl.open(); });
 // ESC cierra cualquier modal abierto
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    $('helpModal').hidden = true;
-    $('ytModal').hidden = true;
+    $('helpModal').hidden = true; $('helpModal').style.display = 'none';
+    $('ytModal').hidden = true; $('ytModal').style.display = 'none';
   }
 });
 $('ytFetch').addEventListener('click', async () => {
