@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>🎧 DJ Mixer Virtual</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="theme-color" content="#08080f" />
+  <meta name="description" content="DJ Mixer virtual con 2 decks, crossfader, EQ y carga de audio local + YouTube" />
+  <meta property="og:title" content="🎧 DJ Mixer Virtual" />
+  <meta property="og:description" content="2 decks, crossfader, EQ, jog wheels. Carga audio local o usa YouTube." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<header class="topbar">
+  <div class="topbar__brand">
+    <span class="brand__logo">🎧</span>
+    <span class="brand__name">DJ MIXER</span>
+    <span class="brand__sub">virtual deck</span>
+  </div>
+  <div class="topbar__bpm" id="globalBpm">
+    <span class="bpm-label">BPM SYNC</span>
+    <span class="bpm-value" id="globalBpmVal">--</span>
+  </div>
+  <div class="topbar__actions">
+    <button id="btnHelp" class="iconbtn" title="Ayuda">?</button>
+  </div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+
+  <!-- ============ DECK A ============ -->
+  <section class="deck deck--a" data-deck="A">
+    <div class="deck__header">
+      <div class="deck__id">A</div>
+      <div class="deck__title" id="deckA_title">Sin pista</div>
+    </div>
+
+    <div class="deck__load">
+      <button class="deck__loadbtn" data-load="A" data-type="file">📁 Archivo</button>
+      <button class="deck__loadbtn" data-load="A" data-type="url">🔗 YouTube</button>
+    </div>
+
+    <!-- JOG WHEEL + WAVEFORM -->
+    <div class="deck__visual">
+      <div class="jogwheel" id="jogA">
+        <div class="jogwheel__vinyl"></div>
+        <div class="jogwheel__label" id="jogA_label">A</div>
+        <div class="jogwheel__ring"></div>
+      </div>
+      <div class="waveform-wrap">
+        <canvas class="waveform" id="waveA" width="600" height="60"></canvas>
+        <div class="waveform__playhead" id="playheadA"></div>
+        <div class="waveform__time" id="timeA">0:00 / 0:00</div>
+      </div>
+    </div>
+
+    <!-- TRANSPORT -->
+    <div class="deck__transport">
+      <button class="tbtn" id="playA" title="Play (A)">▶</button>
+      <button class="tbtn" id="cueA" title="Cue (Q)">CUE</button>
+      <button class="tbtn tbtn--sync" id="syncA" title="Sync BPM">SYNC</button>
+      <div class="tempo">
+        <label>TEMPO</label>
+        <input type="range" id="tempoA" min="-50" max="50" value="0" step="0.5" />
+        <span id="tempoAVal">0%</span>
+      </div>
+    </div>
+
+    <!-- EQ -->
+    <div class="deck__eq">
+      <div class="knob-wrap">
+        <div class="knob" data-eq="A" data-band="hi"><div class="knob__indicator"></div></div>
+        <div class="knob-label">HI</div>
+      </div>
+      <div class="knob-wrap">
+        <div class="knob" data-eq="A" data-band="mid"><div class="knob__indicator"></div></div>
+        <div class="knob-label">MID</div>
+      </div>
+      <div class="knob-wrap">
+        <div class="knob" data-eq="A" data-band="lo"><div class="knob__indicator"></div></div>
+        <div class="knob-label">LO</div>
+      </div>
+      <div class="knob-wrap">
+        <div class="knob" data-eq="A" data-band="gain"><div class="knob__indicator"></div></div>
+        <div class="knob-label">GAIN</div>
+      </div>
+    </div>
+
+    <input type="file" id="fileA" accept="audio/*,video/*,video/youtube" hidden />
+  </section>
+
+  <!-- ============ MIXER ============ -->
+  <section class="mixer">
+    <div class="mixer__header">
+      <h2>MIXER</h2>
+    </div>
+
+    <!-- CHANNEL FADERS -->
+    <div class="mixer__channels">
+      <div class="chan">
+        <div class="chan__label">A</div>
+        <div class="vu" id="vuA">
+          <div class="vu__bar"></div>
+        </div>
+        <div class="fader-vert" data-fader="A">
+          <div class="fader-vert__track"></div>
+          <div class="fader-vert__handle" id="faderA_handle"></div>
+        </div>
+        <div class="chan__btns">
+          <button class="micbtn" id="muteA">M</button>
+          <button class="micbtn" id="headphoneA">🎧</button>
+        </div>
+      </div>
+      <div class="chan">
+        <div class="chan__label">B</div>
+        <div class="vu" id="vuB">
+          <div class="vu__bar"></div>
+        </div>
+        <div class="fader-vert" data-fader="B">
+          <div class="fader-vert__track"></div>
+          <div class="fader-vert__handle" id="faderB_handle"></div>
+        </div>
+        <div class="chan__btns">
+          <button class="micbtn" id="muteB">M</button>
+          <button class="micbtn" id="headphoneB">🎧</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CROSSFADER -->
+    <div class="crossfader">
+      <div class="crossfader__label">CROSSFADER</div>
+      <div class="crossfader__track">
+        <div class="crossfader__handle" id="crossfaderHandle"></div>
+        <div class="crossfader__a">A</div>
+        <div class="crossfader__b">B</div>
+      </div>
+    </div>
+
+    <!-- MASTER VU -->
+    <div class="master">
+      <div class="master__label">MASTER</div>
+      <div class="master__vu">
+        <div class="vu vu--master" id="vuM">
+          <div class="vu__bar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DECK B ============ -->
+  <section class="deck deck--b" data-deck="B">
+    <div class="deck__header">
+      <div class="deck__id deck__id--b">B</div>
+      <div class="deck__title" id="deckB_title">Sin pista</div>
+    </div>
+
+    <div class="deck__load">
+      <button class="deck__loadbtn" data-load="B" data-type="file">📁 Archivo</button>
+      <button class="deck__loadbtn" data-load="B" data-type="url">🔗 YouTube</button>
+    </div>
+
+    <div class="deck__visual">
+      <div class="jogwheel" id="jogB">
+        <div class="jogwheel__vinyl"></div>
+        <div class="jogwheel__label" id="jogB_label">B</div>
+        <div class="jogwheel__ring"></div>
+      </div>
+      <div class="waveform-wrap">
+        <canvas class="waveform" id="waveB" width="600" height="60"></canvas>
+        <div class="waveform__playhead" id="playheadB"></div>
+        <div class="waveform__time" id="timeB">0:00 / 0:00</div>
+      </div>
+    </div>
+
+    <div class="deck__transport">
+      <button class="tbtn" id="playB" title="Play (B)">▶</button>
+      <button class="tbtn" id="cueB" title="Cue (W)">CUE</button>
+      <button class="tbtn tbtn--sync" id="syncB" title="Sync BPM">SYNC</button>
+      <div class="tempo">
+        <label>TEMPO</label>
+        <input type="range" id="tempoB" min="-50" max="50" value="0" step="0.5" />
+        <span id="tempoBVal">0%</span>
+      </div>
+    </div>
+
+    <div class="deck__eq">
+      <div class="knob-wrap">
+        <div class="knob" data-eq="B" data-band="hi"><div class="knob__indicator"></div></div>
+        <div class="knob-label">HI</div>
+      </div>
+      <div class="knob-wrap">
+        <div class="knob" data-eq="B" data-band="mid"><div class="knob__indicator"></div></div>
+        <div class="knob-label">MID</div>
+      </div>
+      <div class="knob-wrap">
+        <div class="knob" data-eq="B" data-band="lo"><div class="knob__indicator"></div></div>
+        <div class="knob-label">LO</div>
+      </div>
+      <div class="knob-wrap">
+        <div class="knob" data-eq="B" data-band="gain"><div class="knob__indicator"></div></div>
+        <div class="knob-label">GAIN</div>
+      </div>
+    </div>
+
+    <input type="file" id="fileB" accept="audio/*,video/*" hidden />
+  </section>
+</main>
+
+<!-- ===== YOUTUBE MODAL ===== -->
+<div class="modal" id="ytModal" hidden>
+  <div class="modal__content">
+    <button class="modal__close" id="ytClose">✕</button>
+    <h2>🔗 Cargar desde YouTube</h2>
+    <p class="modal__hint">Pega la URL del video. Te mostraremos el título y thumbnail. Como los navegadores no dejan extraer el audio directo de YouTube, te mostraremos cómo obtenerlo.</p>
+    <input type="text" id="ytUrl" placeholder="https://www.youtube.com/watch?v=..." />
+    <div class="modal__actions">
+      <button class="btn btn--primary" id="ytFetch">Cargar info</button>
+    </div>
+    <div class="yt-result" id="ytResult"></div>
+  </div>
+</div>
+
+<!-- ===== HELP MODAL ===== -->
+<div class="modal" id="helpModal" hidden>
+  <div class="modal__content">
+    <button class="modal__close" id="helpClose">✕</button>
+    <h2>🎧 Ayuda del DJ Mixer</h2>
+    <ul class="help-list">
+      <li><b>📁 Archivo:</b> Carga cualquier audio de tu PC o celular (MP3, WAV, OGG, M4A)</li>
+      <li><b>🔗 YouTube:</b> Pega la URL, te mostramos el título. Para usar el audio en el mixer, descárgalo con <code>yt-dlp</code> en tu terminal y súbelo como archivo.</li>
+      <li><b>▶ Play / CUE:</b> Play arranca. CUE marca punto de retorno.</li>
+      <li><b>SYNC:</b> Ajusta automáticamente el tempo del Deck B al BPM del Deck A.</li>
+      <li><b>TEMPO:</b> Cambia velocidad sin cambiar pitch (-50% a +50%).</li>
+      <li><b>EQ (HI/MID/LO):</b> Ajusta agudos, medios y graves por deck.</li>
+      <li><b>GAIN:</b> Volumen general del deck.</li>
+      <li><b>Crossfader:</b> Mueve de A a B. Centro = ambos.</li>
+      <li><b>Jog wheel:</b> Click + arrastra para hacer scratch.</li>
+      <li><b>Atajos teclado:</b>
+        <ul>
+          <li><code>A</code> Play deck A &nbsp; <code>B</code> Play deck B</li>
+          <li><code>Q</code> Cue A &nbsp; <code>W</code> Cue B</li>
+          <li><code>1</code> Sync A &nbsp; <code>2</code> Sync B</li>
+          <li><code>Espacio</code> Play/Pause ambos</li>
+          <li><code>X</code> Crossfader toggle A↔B</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" class="toast" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
