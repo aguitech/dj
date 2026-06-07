@@ -559,14 +559,16 @@ button { font-family: inherit; cursor: pointer; }
   position: absolute;
   top: 12px;
   right: 12px;
-  background: transparent;
-  border: none;
-  color: var(--ink-dim);
+  background: var(--bg-3);
+  border: 1px solid var(--line-2);
+  color: var(--ink);
   font-size: 20px;
-  width: 32px; height: 32px;
+  width: 36px; height: 36px;
   border-radius: 50%;
+  z-index: 10;
+  cursor: pointer;
 }
-.modal__close:hover { background: var(--bg-3); color: var(--ink); }
+.modal__close:hover { background: var(--bad); color: #fff; border-color: var(--bad); }
 .modal h2 {
   margin: 0 0 12px;
   font-family: var(--font-display);

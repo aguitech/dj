@@ -659,7 +659,29 @@ document.querySelectorAll('.deck__loadbtn').forEach(btn => {
   });
 });
 
-$('ytClose').addEventListener('click', () => { $('ytModal').hidden = true; });
+// Helper para cerrar modales: ESC + click en overlay + botón X
+function setupModal(modalId, closeBtnId) {
+  const modal = $(modalId);
+  const closeBtn = $(closeBtnId);
+  if (!modal) return;
+  const close = () => { modal.hidden = true; };
+  if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+  // Click en el overlay (fuera del .modal__content) cierra
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) close();
+  });
+  return close;
+}
+const closeHelp = setupModal('helpModal', 'helpClose');
+const closeYt = setupModal('ytModal', 'ytClose');
+$('btnHelp').addEventListener('click', () => { $('helpModal').hidden = false; });
+// ESC cierra cualquier modal abierto
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    $('helpModal').hidden = true;
+    $('ytModal').hidden = true;
+  }
+});
 $('ytFetch').addEventListener('click', async () => {
   const url = $('ytUrl').value.trim();
   const target = $('ytUrl').dataset.target || 'A';
@@ -685,8 +707,7 @@ $('ytFetch').addEventListener('click', async () => {
   }
 });
 
-$('btnHelp').addEventListener('click', () => { $('helpModal').hidden = false; });
-$('helpClose').addEventListener('click', () => { $('helpModal').hidden = true; });
+// (Los modales ya están wireados por setupModal arriba)
 
 // Drag & drop global
 ['dragover', 'dragenter'].forEach(evt => {
